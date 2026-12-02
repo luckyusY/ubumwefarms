@@ -2,8 +2,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import AnimalForm from './AnimalForm';
-import { categoryOf, formatPrice, img, unitLabel } from '@/lib/site';
-import { CatIcon, PhoneIcon, StarIcon } from '@/components/Icons';
+import { SITE, categoryOf, formatPrice, img, unitLabel } from '@/lib/site';
+import { CatIcon, PhoneIcon, StarIcon, WhatsAppIcon } from '@/components/Icons';
 
 async function api(url, options) {
   const res = await fetch(url, {
@@ -17,6 +17,14 @@ async function api(url, options) {
 
 const STATUS_LABEL = { new: 'New', contacted: 'Contacted', done: 'Done', cancelled: 'Cancelled' };
 
+// Rwandan numbers typed as 07... become 2507... for WhatsApp links.
+function waNumber(phone) {
+  const d = String(phone).replace(/\D/g, '');
+  if (d.startsWith('250')) return d;
+  if (d.startsWith('0')) return '250' + d.slice(1);
+  return d.length === 9 ? '250' + d : d;
+}
+
 export default function Dashboard({ dbReady }) {
   const router = useRouter();
   const [tab, setTab] = useState('animals');
@@ -25,6 +33,7 @@ export default function Dashboard({ dbReady }) {
   const [editing, setEditing] = useState(null); // null | {} (new) | animal
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [notice, setNotice] = useState('');
 
   const load = useCallback(async () => {
     setError('');
@@ -77,7 +86,7 @@ export default function Dashboard({ dbReady }) {
       <AnimalForm
         animal={editing}
         onCancel={() => setEditing(null)}
-        onSaved={() => { setEditing(null); load(); }}
+        onSaved={(name) => { setEditing(null); setNotice(`Saved "${name}".`); load(); setTimeout(() => setNotice(''), 4000); }}
       />
     );
   }
@@ -87,7 +96,7 @@ export default function Dashboard({ dbReady }) {
       <div className="admin-top">
         <h1>Farm admin</h1>
         <div className="hero-actions">
-          <button className="btn btn-carrot" onClick={() => setEditing({})}>+ Add animal</button>
+          <button className="btn btn-carrot" onClick={() => setEditing({})}>+ Add product</button>
           <button className="btn btn-plain" onClick={logout}>Log out</button>
         </div>
       </div>
@@ -98,10 +107,11 @@ export default function Dashboard({ dbReady }) {
         </p>
       )}
       {error && <p className="error" role="alert">{error}</p>}
+      {notice && <p className="saved" role="status">{notice}</p>}
 
       <div className="tabs">
         <button className={`chip ${tab === 'animals' ? 'on' : ''}`} onClick={() => setTab('animals')}>
-          Animals ({animals.length})
+          Products ({animals.length})
         </button>
         <button className={`chip ${tab === 'orders' ? 'on' : ''}`} onClick={() => setTab('orders')}>
           Orders ({orders.length}){newOrders > 0 ? ` · ${newOrders} new` : ''}
@@ -114,9 +124,9 @@ export default function Dashboard({ dbReady }) {
         <div className="list">
           {animals.length === 0 && (
             <div className="notice">
-              <h3>No animals yet</h3>
-              <p>Add your first animal so customers can see it on the website.</p>
-              <button className="btn btn-carrot" onClick={() => setEditing({})}>+ Add animal</button>
+              <h3>Nothing listed yet</h3>
+              <p>Add your first product so customers can see it on the website.</p>
+              <button className="btn btn-carrot" onClick={() => setEditing({})}>+ Add product</button>
             </div>
           )}
           {animals.map((a) => (
@@ -148,19 +158,27 @@ export default function Dashboard({ dbReady }) {
             <div className="notice"><h3>No orders yet</h3><p>Customer orders will appear here.</p></div>
           )}
           {orders.map((o) => (
-            <div className="item order" key={o._id}>
+            <div className={`item order ${o.status === 'new' ? 'is-new' : ''}`} key={o._id}>
               <div>
                 <h3>
                   {o.customerName} <span className={`badge ${o.status}`}>{STATUS_LABEL[o.status]}</span>
                 </h3>
                 <div className="meta">
-                  Wants <b>{o.quantity} × {o.animalName || 'an animal'}</b>
+                  {o.animalName ? <>Wants <b>{o.quantity} × {o.animalName}</b></> : <b>Asked us to call back</b>}
                   {o.location ? ` · ${o.location}` : ''} · {new Date(o.createdAt).toLocaleString()}
                 </div>
                 {o.message && <div className="meta">“{o.message}”</div>}
               </div>
               <div className="actions">
                 <a className="btn btn-small btn-forest" href={`tel:${o.phone}`}><PhoneIcon aria-hidden /> {o.phone}</a>
+                <a
+                  className="btn btn-small btn-wa"
+                  href={`https://wa.me/${waNumber(o.phone)}?text=${encodeURIComponent(`Hello ${o.customerName}, this is ${SITE.name}. Thank you for your order${o.animalName ? ` of ${o.animalName}` : ''}.`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <WhatsAppIcon aria-hidden /> WhatsApp
+                </a>
                 <select
                   aria-label="Order status"
                   value={o.status}

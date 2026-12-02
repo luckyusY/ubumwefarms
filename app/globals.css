@@ -665,3 +665,11 @@ font[style] { background: none !important; box-shadow: none !important; }
   .hero-inset { width: 40%; left: -6%; }
   .hero-inset span { font-size: 12px; padding: 4px 10px; }
 }
+
+/* ---------- admin polish ---------- */
+.hint { margin: -4px 0 10px; font-size: 14px; color: var(--ink-soft); }
+.saved { margin: 0 0 14px; padding: 10px 14px; font-weight: 700; color: #fff; background: var(--leaf); border: 2px solid var(--ink); border-radius: 12px; }
+.upload.main { border-width: 3px; border-color: var(--carrot); }
+.upload .main-tag { position: absolute; left: 4px; bottom: 4px; padding: 1px 8px; font-size: 12px; font-weight: 700; color: #fff; background: var(--carrot); border-radius: 999px; }
+.upload button.make-main { left: 3px; right: auto; color: var(--carrot-dark); }
+.item.order.is-new { border-color: var(--carrot); box-shadow: 4px 4px 0 var(--carrot); }

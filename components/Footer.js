@@ -15,7 +15,7 @@ export default function Footer() {
           <p>© {new Date().getFullYear()} {SITE.name}</p>
         </div>
         <div>
-          <h3>Animals</h3>
+          <h3>Shop</h3>
           <ul>
             {CATEGORIES.slice(0, 5).map((c) => (
               <li key={c.slug}>
