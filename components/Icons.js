@@ -1,4 +1,4 @@
-import { GiMushroomsCluster, GiRabbit, GiChicken, GiGoat, GiPig, GiCow, GiSheep, GiDuck, GiBarn } from 'react-icons/gi';
+import { GiMushroomsCluster, GiRabbit, GiChicken, GiGoat, GiCow, GiSheep, GiDuck, GiBarn } from 'react-icons/gi';
 
 export {
   FaWhatsapp as WhatsAppIcon,
@@ -19,7 +19,6 @@ const BY_CATEGORY = {
   mushrooms: GiMushroomsCluster,
   chickens: GiChicken,
   goats: GiGoat,
-  pigs: GiPig,
   cows: GiCow,
   sheep: GiSheep,
   ducks: GiDuck,

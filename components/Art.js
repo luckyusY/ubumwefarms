@@ -58,7 +58,6 @@ const WORDS = [
   [null, 'Fair prices'],
   ['goats', 'Goats'],
   [null, 'Pay when you receive'],
-  ['pigs', 'Pigs'],
   [null, 'We call you back'],
 ];
 
